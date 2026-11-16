@@ -1,0 +1,29 @@
+---
+title: "Meningkatkan Performa dengan React Server Components di App Router"
+description: "Optimasi data fetching dan reduksi bundle size menggunakan pola RSC terbaru."
+pubDate: "2026-11-16"
+tags: ["frontend", "react", "web-performance"]
+featured: true
+draft: false
+---
+
+Halo, ini Fahrezi. Dalam pengembangan web modern minggu ini, fokus utama tetap pada efisiensi *Server Components*. Mengintegrasikan *React Server Components* (RSC) secara tepat bukan sekadar tren, melainkan kebutuhan untuk menjaga *Core Web Vitals* tetap optimal dengan meminimalkan *JavaScript bundle* yang dikirim ke *client*.
+
+Salah satu pola yang paling efektif adalah melakukan *data fetching* langsung di level server dan hanya mengirimkan hasil render HTML ke browser. Dengan cara ini, kita menghindari *waterfall requests* yang sering terjadi di sisi klien. Berikut adalah contoh implementasi sederhana untuk *async data fetching*:
+
+```tsx
+// app/dashboard/page.tsx
+async function getData() {
+  const res = await fetch('https://api.example.com/data', { next: { revalidate: 3600 } });
+  return res.json();
+}
+
+export default async function DashboardPage() {
+  const data = await getData();
+  return <main>{data.title}</main>;
+}
+```
+
+Kunci dari performa ini terletak pada penggunaan *Server Actions* untuk mutasi data. Dengan menghindari kebutuhan akan *client-side state management* yang kompleks untuk hal-hal sederhana, kita secara drastis mengurangi *main thread blocking*. 
+
+Sebagai pengembang, kita perlu lebih disiplin memisahkan komponen antara *Server* dan *Client*. Gunakan direktif `'use client'` hanya pada komponen yang benar-benar membutuhkan interaktivitas, seperti *event listeners* atau *hooks* seperti `useState` dan `useEffect`. Pendekatan ini menjaga aplikasi tetap ringan dan responsif.
