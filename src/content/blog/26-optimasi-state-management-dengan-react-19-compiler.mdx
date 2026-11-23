@@ -1,0 +1,43 @@
+---
+title: "Optimasi State Management dengan React 19 Compiler"
+description: "Melihat bagaimana React Compiler mengeliminasi kebutuhan manual memoization di aplikasi skala besar."
+pubDate: "2026-11-23"
+tags: ["frontend", "react", "performance"]
+featured: true
+draft: false
+---
+
+Halo, ini Fahrezi. Dalam ekosistem frontend minggu ini, perhatian komunitas kembali tertuju pada efisiensi *React Compiler*. Sebagai pengembang, kita sering menghabiskan waktu untuk melakukan *manual memoization* menggunakan `useMemo` atau `useCallback` guna menghindari *re-render* yang tidak perlu.
+
+Kini, compiler otomatis dari tim React mampu menganalisis dependensi kode secara statis dan melakukan optimasi di tingkat *build time*. Hal ini secara signifikan mengurangi beban kognitif saat menulis komponen yang kompleks, sekaligus meningkatkan *runtime performance* secara instan.
+
+Berikut adalah contoh bagaimana kode Anda akan dioptimasi secara otomatis tanpa perlu deklarasi manual:
+
+```javascript
+// Kode sumber yang ditulis developer
+function UserList({ users }) {
+  return (
+    <ul>
+      {users.map(user => <li key={user.id}>{user.name}</li>)}
+    </ul>
+  );
+}
+
+// Hasil kompilasi internal React Compiler
+// Memoization ditambahkan secara otomatis pada level node
+const UserList = _c(1);
+function UserList({ users }) {
+  let t0;
+  if (UserList[0] === Symbol.for('react.memo_cache_sentinel')) {
+    t0 = users.map(user => <li key={user.id}>{user.name}</li>);
+    UserList[0] = t0;
+  } else {
+    t0 = UserList[0];
+  }
+  return <ul>{t0}</ul>;
+}
+```
+
+Implementasi ini membuktikan bahwa tren pengembangan web modern mulai bergeser ke arah *zero-overhead abstractions*. Dengan membiarkan *compiler* menangani logika optimasi, kita bisa lebih fokus pada arsitektur aplikasi dan pengalaman pengguna (UX) daripada sekadar melakukan *micro-optimization* manual.
+
+Bagi rekan-rekan pengembang, saya sarankan untuk mulai mengadopsi *React Compiler* pada proyek skala menengah untuk merasakan peningkatan stabilitas aplikasi secara langsung. Tetaplah bereksplorasi.
