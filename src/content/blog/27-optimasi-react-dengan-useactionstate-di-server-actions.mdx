@@ -1,0 +1,37 @@
+---
+title: "Optimasi React dengan useActionState di Server Actions"
+description: "Memanfaatkan useActionState untuk manajemen status form yang lebih efisien dan deklaratif di React 19."
+pubDate: "2026-11-30"
+tags: ["frontend", "react", "web-development"]
+featured: true
+draft: false
+---
+
+Halo, ini Fahrezi. Dalam ekosistem React 19, salah satu peningkatan yang paling berdampak pada alur kerja *fullstack* adalah stabilisasi `useActionState`. Hook ini menyederhanakan manajemen status yang sebelumnya memerlukan banyak `useState` untuk menangani *pending state*, *error handling*, dan *form submission* di Server Actions.
+
+Secara teknis, `useActionState` memungkinkan kita untuk memindahkan logika status *form* langsung ke server. Dengan pendekatan ini, kita mengurangi *client-side boilerplate* secara signifikan dan memastikan sinkronisasi yang lebih baik antara *input* pengguna dan respons server.
+
+Berikut adalah implementasi ringkas penggunaan `useActionState` dalam sebuah komponen:
+
+```tsx
+import { useActionState } from 'react';
+import { updateProfile } from './actions';
+
+function ProfileForm() {
+  const [state, formAction, isPending] = useActionState(updateProfile, null);
+
+  return (
+    <form action={formAction}>
+      <input name="username" disabled={isPending} />
+      <button type="submit" disabled={isPending}>
+        {isPending ? 'Menyimpan...' : 'Simpan'}
+      </button>
+      {state?.error && <p>{state.error}</p>}
+    </form>
+  );
+}
+```
+
+Penggunaan `isPending` yang disediakan langsung oleh hook ini jauh lebih bersih dibandingkan mengelola *loading state* secara manual. Ini adalah langkah maju bagi kita untuk membangun aplikasi yang lebih *resilient* dengan *bundle size* yang lebih kecil karena berkurangnya logika sinkronisasi di sisi klien.
+
+Bagi rekan-rekan pengembang, saya sarankan mulai mengadopsi pola ini pada modul form yang kompleks di proyek Anda. Fokuslah pada bagaimana *server-side validation* dapat terintegrasi mulus dengan *UI feedback* melalui *hook* ini. Selamat mencoba.
