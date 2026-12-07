@@ -1,0 +1,30 @@
+---
+title: "Optimasi State Management dengan React 19 Compiler"
+description: "Menganalisis dampak React Compiler terhadap optimasi re-render tanpa memoization manual."
+pubDate: "2026-12-07"
+tags: ["frontend", "react", "web-performance"]
+featured: true
+draft: false
+---
+
+Halo, ini Fahrezi. Belakangan ini, adopsi React Compiler dalam ekosistem produksi semakin matang. Salah satu poin krusial yang sering diabaikan adalah bagaimana kompiler ini secara otomatis menangani *memoization* yang sebelumnya harus kita kelola secara manual menggunakan `useMemo` atau `useCallback`.
+
+Dengan React 19, kompiler melakukan analisis dependensi pada tingkat *block* untuk menentukan apakah sebuah nilai atau fungsi perlu di-*cache*. Ini mengurangi *boilerplate* secara signifikan dan meminimalisir *unnecessary re-renders* yang sering menjadi penyebab *bottleneck* pada aplikasi berskala besar.
+
+Berikut adalah perbandingan sederhana bagaimana kompiler menangani logika reaktif tanpa intervensi manual:
+
+```javascript
+// Sebelum: Perlu useCallback manual
+const handleSubmit = useCallback(() => {
+  submit(data);
+}, [data]);
+
+// Sesudah: React Compiler menangani memoization secara otomatis
+const handleSubmit = () => {
+  submit(data);
+};
+```
+
+Efeknya pada performa sangat terasa, terutama pada komponen dengan *state* yang kompleks. Kita tidak lagi perlu terjebak dalam *dependency array hell*. Sebagai pengembang, fokus kita kini bisa sepenuhnya dialihkan ke arsitektur data dan *user experience* daripada sekadar melakukan mikro-optimasi pada siklus hidup komponen.
+
+Bagi rekan-rekan yang sedang melakukan migrasi, pastikan untuk menjalankan *linter* khusus dari tim React untuk memvalidasi *rules of hooks* sebelum mengaktifkan kompiler secara penuh di lingkungan produksi. Selamat bereksperimen.
