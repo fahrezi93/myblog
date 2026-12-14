@@ -1,0 +1,31 @@
+---
+title: "Optimasi React Server Components dengan View Transitions API"
+description: "Meningkatkan pengalaman navigasi pada aplikasi berbasis RSC menggunakan View Transitions API terbaru."
+pubDate: "2026-12-14"
+tags: ["frontend", "react", "web-performance", "ux"]
+featured: true
+draft: false
+---
+
+Halo, ini Mohammad Fahrezi. Dalam pengembangan web modern, transisi antar halaman seringkali terasa kaku pada aplikasi berbasis React Server Components (RSC). Baru-baru ini, integrasi View Transitions API ke dalam siklus hidup navigasi React menjadi standar baru untuk menciptakan pengalaman pengguna yang lebih mulus tanpa mengorbankan performa.
+
+View Transitions API memungkinkan kita melakukan *snapshot* pada DOM lama dan baru, kemudian melakukan transisi animasi secara otomatis. Saat menggunakan *framework* seperti Next.js atau React Router terbaru, kita bisa membungkus pembaruan state navigasi di dalam `document.startViewTransition`.
+
+```javascript
+function navigate(url) {
+  if (!document.startViewTransition) {
+    router.push(url);
+    return;
+  }
+
+  document.startViewTransition(() => {
+    flushSync(() => {
+      router.push(url);
+    });
+  });
+}
+```
+
+Pendekatan ini sangat efektif untuk menjaga kesinambungan visual saat data dimuat dari server. Dengan menggunakan `flushSync`, kita memastikan bahwa React segera memperbarui DOM sebelum browser melakukan *rendering* transisi, sehingga meminimalisir *layout shift* yang tidak diinginkan.
+
+Bagi pengembang yang fokus pada *User Experience*, implementasi ini adalah langkah krusial untuk membuat aplikasi web terasa seperti aplikasi native. Tetap jaga performa dengan membatasi cakupan transisi hanya pada elemen yang krusial agar tidak membebani *main thread*.
